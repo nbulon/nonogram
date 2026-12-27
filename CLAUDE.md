@@ -54,6 +54,18 @@ Tests live in `shared/src/commonTest/` (pure-logic tests), `shared/src/androidHo
 SQLDelight driver — uses `TestDatabaseFactory` with the SQLite JVM driver) and `shared/src/desktopTest/` (pure-logic
 tests for desktop-only code, currently the update check's version comparison).
 
+## Git workflow
+
+- **`dev`** = integration branch, **`main`** = released state (default branch on GitHub). Every push to `main` deploys the web app
+  and, when app code changed, publishes a desktop release, so it only changes through a release PR.
+- **Work**: `git fetch origin --prune`, branch off the fresh `origin/dev` → PR into `dev` (`tests.yml` runs there too) → rebase-merge
+  (only when the user says so) → delete branch. Conventional Commits. Name the issue as `For #N`.
+- **Release, only when the user asks for it**: one PR `dev` → `main`, titled `Release` + its main topic (the version number comes from
+  the workflow run). The body lists everything since the last release (`git log --no-merges origin/main..origin/dev`), grouped
+  into features, fixes, internal, with a `Closes #N` line per finished issue (GitHub closes issues only from `main`).
+- **Merge the release PR with a merge commit** (`gh pr merge --merge`, only when the user says so), never rebase or squash: those
+  rewrite the commits, `dev` and `main` drift apart and the next release PR conflicts. Never delete `dev`.
+
 ## Documenting changes
 
 Don't over-document via code comments. When a change is architecturally significant (a new subsystem, a cross-cutting
